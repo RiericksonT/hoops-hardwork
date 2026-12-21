@@ -135,6 +135,7 @@
       var a = h('a', { href: url, download: 'hhw-backup-' + HhW.store.hoje() + '.json' });
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      HhW.store.marcarBackup();
       msg(aviso, 'Backup baixado. Guarde o arquivo em um lugar seguro.', true);
     }
     var arq = h('input', { type: 'file', accept: 'application/json,.json', class: 'sr-only', id: 'dicas-arq', tabindex: '-1' });
@@ -158,8 +159,12 @@
       };
       rd.readAsText(f);
     });
-    return h('section', { class: 'dicas-sec' }, faixa('Backup'),
-      h('p', { class: 'dicas-txt' }, 'Seus dados ficam só neste aparelho. Exporte um backup de vez em quando.'),
+    return h('section', { class: 'dicas-sec dicas-sec--backup', id: 'dicas-backup' }, faixa('Backup'),
+      h('p', { class: 'dicas-txt' }, 'Seus dados ficam só neste aparelho. Exporte um backup uma vez por semana e guarde o arquivo no Drive ou mande para você mesmo.'),
+      h('p', { class: 'dicas-ajuda' }, (function () {
+        var u = HhW.store.ultimoBackup();
+        return u ? 'Último backup: ' + HhW.ui.fmtData(u) + '.' : 'Você ainda não fez nenhum backup.';
+      })()),
       h('div', { class: 'dicas-botoes' },
         h('button', { type: 'button', class: 'btn btn--sec', onclick: exportar }, HhW.ui.icon('download', { tamanho: 20 }), 'Exportar JSON'),
         h('label', { class: 'btn btn--sec', for: 'dicas-arq' }, HhW.ui.icon('upload', { tamanho: 20 }), 'Importar JSON')),

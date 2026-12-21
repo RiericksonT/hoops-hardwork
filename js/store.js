@@ -421,10 +421,43 @@
     mudou();
     return { ok: true };
   }
+  // Último backup: chave própria (não entra no JSON exportado nem some ao importar).
+  var CHAVE_BACKUP = CHAVE + '.backup';
+  function marcarBackup() {
+    var l = ls();
+    if (l) { try { l.setItem(CHAVE_BACKUP, hoje()); } catch (e) { /* ignora */ } }
+  }
+  function ultimoBackup() {
+    var l = ls(), v = null;
+    if (l) { try { v = l.getItem(CHAVE_BACKUP); } catch (e) { v = null; } }
+    return dataValida(v) ? v : null;
+  }
+  function dataMaisAntiga() {
+    var ds = [];
+    ['saltos', 'handles', 'corpo', 'jogos'].forEach(function (k) {
+      (estado[k] || []).forEach(function (r) { if (r && dataValida(r.data)) ds.push(r.data); });
+    });
+    Object.keys(estado.treinos || {}).forEach(function (d) { if (dataValida(d)) ds.push(d); });
+    return ds.length ? ds.sort()[0] : null;
+  }
+  // Dias desde o último backup (ou desde o primeiro registro, se nunca exportou). null = nada a proteger.
+  function diasSemBackup() {
+    var ref = ultimoBackup() || dataMaisAntiga();
+    if (!ref) return null;
+    var p = ref.split('-'), q = hoje().split('-');
+    var dias = Math.round((new Date(+q[0], +q[1] - 1, +q[2]) - new Date(+p[0], +p[1] - 1, +p[2])) / 86400000);
+    return dias < 0 ? 0 : dias;
+  }
+  function pedirArmazenamentoPersistente() {
+    try {
+      if (navigator.storage && navigator.storage.persist) return navigator.storage.persist().catch(function () { return false; });
+    } catch (e) { /* ignora */ }
+    return Promise.resolve(false);
+  }
   function apagarTudo() {
     estado = padrao();
     var s = ls();
-    if (s) { try { s.removeItem(CHAVE); s.removeItem(CHAVE + '.corrompido'); } catch (e) { /* ignora */ } }
+    if (s) { try { s.removeItem(CHAVE); s.removeItem(CHAVE + '.corrompido'); s.removeItem(CHAVE_BACKUP); } catch (e) { /* ignora */ } }
     mudou();
   }
 
@@ -449,6 +482,7 @@
     definirNivel: definirNivel, registrarSensacao: registrarSensacao,
     addDica: addDica, configurarIA: configurarIA,
     exportarJSON: exportarJSON, importarJSON: importarJSON, apagarTudo: apagarTudo,
+    marcarBackup: marcarBackup, ultimoBackup: ultimoBackup, diasSemBackup: diasSemBackup, pedirArmazenamentoPersistente: pedirArmazenamentoPersistente,
     recordeSalto: recordeSalto, ultimoSalto: ultimoSalto, variacaoSalto: variacaoSalto
   };
 })();

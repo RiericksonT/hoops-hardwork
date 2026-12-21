@@ -158,6 +158,8 @@
     }
     ultimoOnboarded = onboarded();
     renderizar({ trocou: true });
+    // Pede ao navegador para não apagar os dados sozinho (sem efeito se ele negar).
+    if (HhW.store && HhW.store.pedirArmazenamentoPersistente) HhW.store.pedirArmazenamentoPersistente();
   }
 
   /* ---------- Service worker ---------- */

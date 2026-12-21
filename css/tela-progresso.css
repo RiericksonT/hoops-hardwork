@@ -2,10 +2,9 @@
 
 /* ---- botões de seção (usam .segmentos do app) ---- */
 .prog-seg, .reg-seg {
-  min-height: 44px; padding: 0 var(--esp-3, 12px); font: inherit; font-weight: 700;
-  color: var(--tinta); background: transparent; border: 0; cursor: pointer;
+  min-height: 46px; padding: 0 var(--esp-3, 12px); cursor: pointer;
 }
-.prog-seg[aria-pressed="true"], .reg-seg[aria-pressed="true"] { background: var(--azul); color: #fff; }
+.prog-seg[aria-pressed="true"], .reg-seg[aria-pressed="true"] { background: var(--amarelo); color: var(--tinta); }
 .prog-seg:focus-visible, .reg-seg:focus-visible, .dicas-dia:focus-visible, .prog-rm:focus-visible {
   outline: 3px solid var(--vermelho); outline-offset: 2px;
 }
@@ -13,27 +12,27 @@
 
 .prog-corpo { margin-top: var(--esp-4, 16px); }
 .prog-sec > * + * { margin-top: var(--esp-3, 12px); }
-.prog-sub { margin: var(--esp-5, 24px) 0 var(--esp-2, 8px); font-family: var(--fonte-titulo); font-size: 1.1rem; color: var(--tinta); }
+.prog-sub { margin: var(--esp-5, 24px) 0 var(--esp-2, 8px); font-family: var(--fonte-titulo); font-weight: 400; font-size: 1.875rem; line-height: .95; text-transform: uppercase; color: var(--azul-escuro); }
 .prog-recorde, .prog-resumo { margin: 0; color: var(--tinta); }
-.prog-resumo__n { font-family: var(--fonte-num); font-size: 1.6rem; font-weight: 800; color: var(--azul-escuro); }
+.prog-resumo__n { font-family: var(--fonte-titulo); font-size: 2.5rem; font-weight: 400; color: var(--vermelho); text-shadow: 2px 2px 0 var(--contorno); }
 .prog-dica { margin: 0; color: var(--tinta-2); font-size: .95rem; }
 .prog-reg { display: flex; align-items: center; justify-content: center; gap: var(--esp-2, 8px); }
 
 /* ---- gráfico ---- */
-.prog-graf { margin: 0; padding: var(--esp-2, 8px) 0; }
+.prog-graf { margin: 0; padding: var(--esp-3, 12px); background: var(--superficie); border: 3px solid var(--contorno); box-shadow: var(--sombra-p); }
 .prog-graf__svg { display: block; width: 100%; height: auto; max-height: 280px; overflow: visible; }
-.prog-graf__grade { stroke: var(--linha); stroke-width: 1; }
-.prog-graf__eixo { fill: var(--tinta-2); font: 600 11px var(--fonte-num); font-variant-numeric: tabular-nums; }
-.prog-graf__linha { fill: none; stroke: var(--azul); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.prog-graf__ponto { fill: var(--papel); stroke: var(--azul); stroke-width: 2.5; }
-.prog-graf__ponto--ultimo { fill: var(--vermelho); stroke: var(--vermelho); }
-.prog-graf__val { fill: var(--tinta); font: 800 13px var(--fonte-num); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--papel); stroke-width: 3px; }
+.prog-graf__grade { stroke: var(--linha); stroke-width: 1; stroke-dasharray: 3 4; }
+.prog-graf__eixo { fill: var(--tinta-2); font: 700 10px var(--fonte-num); font-variant-numeric: tabular-nums; }
+.prog-graf__linha { fill: none; stroke: var(--azul); stroke-width: 3.5; stroke-linejoin: miter; stroke-linecap: square; }
+.prog-graf__ponto { fill: var(--amarelo); stroke: var(--contorno); stroke-width: 2.5; }
+.prog-graf__ponto--ultimo { fill: var(--vermelho); stroke: var(--contorno); }
+.prog-graf__val { fill: var(--tinta); font: 700 11px var(--fonte-num); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--superficie); stroke-width: 3px; }
 .prog-graf__val--rec { fill: var(--azul-escuro); }
 
 /* ---- vazio ---- */
 .prog-vazio { display: grid; gap: var(--esp-3, 12px); justify-items: center; text-align: center; padding: var(--esp-6, 32px) var(--esp-4, 16px); }
 .prog-vazio p { margin: 0; }
-.prog-vazio__titulo { font-family: var(--fonte-titulo); font-size: 1.25rem; font-weight: 800; }
+.prog-vazio__titulo { font-family: var(--fonte-titulo); font-size: 2rem; font-weight: 400; line-height: .95; text-transform: uppercase; color: var(--azul-escuro); }
 
 /* ---- listas ---- */
 .prog-lista { margin: 0; padding: 0; list-style: none; }
@@ -42,22 +41,22 @@
 .prog-item__data { font-weight: 700; }
 .prog-item__sub, .prog-item__nota { font-size: .875rem; color: var(--tinta-2); overflow-wrap: anywhere; }
 .prog-item__nota { color: var(--tinta); }
-.prog-item__val { font-family: var(--fonte-num); font-weight: 800; }
+.prog-item__val { font-family: var(--fonte-num); font-weight: 700; font-size: .8125rem; }
 .prog-item--jogo .prog-item__val { font-weight: 700; font-size: .95rem; }
 .prog-item--jogo { align-items: flex-start; }
 .prog-rm { flex: none; width: 44px; height: 44px; display: grid; place-items: center; background: transparent; border: 0; color: var(--tinta-2); cursor: pointer; border-radius: var(--raio); }
 .prog-rm:hover { color: var(--erro); background: var(--papel-2); }
 
 /* ---- jogos ---- */
-.prog-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 0; background: var(--linha); border: 1px solid var(--linha); }
-.prog-stat { background: var(--papel); padding: var(--esp-3, 12px) var(--esp-2, 8px); text-align: center; }
-.prog-stat dt { font-size: .8rem; color: var(--tinta-2); }
-.prog-stat dd { margin: 2px 0 0; font-family: var(--fonte-num); font-size: 1.5rem; font-weight: 800; color: var(--azul-escuro); }
+.prog-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin: 0; background: var(--contorno); border: 3px solid var(--contorno); box-shadow: var(--sombra-p); }
+.prog-stat { background: var(--superficie); padding: var(--esp-3, 12px) var(--esp-2, 8px); text-align: center; }
+.prog-stat dt { font-family: var(--fonte-num); font-size: .5625rem; letter-spacing: .04em; text-transform: uppercase; color: var(--tinta-2); font-weight: 700; }
+.prog-stat dd { margin: 2px 0 0; font-family: var(--fonte-titulo); font-size: 2.25rem; font-weight: 400; line-height: 1; color: var(--vermelho); }
 
 /* ---- dicas e config ---- */
 .dicas-sec { margin-top: var(--esp-5, 24px); display: grid; gap: var(--esp-3, 12px); }
 .dicas-lista { margin: 0; padding: 0; list-style: none; }
-.dicas-item { padding: var(--esp-3, 12px) 0; border-bottom: 1px solid var(--linha); }
+.dicas-item { padding: var(--esp-3, 12px) 0; border-bottom: 2px dashed var(--linha); }
 .dicas-item__topo { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-2, 8px); }
 .dicas-item__data { font-size: .85rem; color: var(--tinta-2); }
 .dicas-item__txt { margin: var(--esp-2, 8px) 0 0; max-width: 70ch; line-height: 1.5; }
@@ -66,14 +65,14 @@
 .dicas-grade, .reg-grade { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp-3, 12px); }
 .dicas-liga { display: flex; align-items: center; gap: var(--esp-3, 12px); min-height: 44px; font-weight: 700; }
 .dicas-check { width: 24px; height: 24px; accent-color: var(--azul); flex: none; }
-.dicas-aviso { padding: var(--esp-3, 12px); background: var(--papel-2); border: 1px solid var(--linha); border-radius: var(--raio); display: grid; gap: var(--esp-2, 8px); font-size: .925rem; line-height: 1.5; }
+.dicas-aviso { padding: var(--esp-3, 12px); background: var(--papel-2); border: 2px dashed var(--contorno); border-radius: 0; display: grid; gap: var(--esp-2, 8px); font-size: .925rem; line-height: 1.5; }
 .dicas-aviso p { margin: 0; max-width: 70ch; }
 .dicas-detalhe summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--azul-escuro); }
-.dicas-pre { margin: 0; max-height: 260px; overflow: auto; padding: var(--esp-3, 12px); background: var(--papel-2); border: 1px solid var(--linha); font: 12px/1.45 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dicas-pre { margin: 0; max-height: 260px; overflow: auto; padding: var(--esp-3, 12px); background: #fff; border: 2px solid var(--contorno); font: 12px/1.45 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 .dicas-rot { font-weight: 700; display: block; margin-bottom: var(--esp-2, 8px); }
 .dicas-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-.dicas-dia { min-height: 44px; padding: 0; font: inherit; font-weight: 700; font-size: .85rem; color: var(--tinta); background: var(--papel); border: 2px solid var(--linha); border-radius: var(--raio); cursor: pointer; }
-.dicas-dia[aria-pressed="true"] { background: var(--azul); border-color: var(--azul); color: #fff; }
+.dicas-dia { min-height: 46px; padding: 0; font-family: var(--fonte-num); font-weight: 700; font-size: .5625rem; letter-spacing: .02em; text-transform: uppercase; color: var(--tinta); background: var(--superficie); border: 3px solid var(--contorno); border-radius: var(--raio); box-shadow: var(--sombra-p); cursor: pointer; }
+.dicas-dia[aria-pressed="true"] { background: var(--amarelo); transform: translate(2px, 2px); box-shadow: none; }
 .dicas-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp-3, 12px); }
 .dicas-botoes .btn { display: flex; align-items: center; justify-content: center; gap: var(--esp-2, 8px); cursor: pointer; }
 .dicas-apagar { display: flex; align-items: center; justify-content: center; gap: var(--esp-2, 8px); margin-top: var(--esp-3, 12px); }
@@ -87,9 +86,9 @@
 .reg .segmentos { display: flex; }
 .reg-form { display: grid; gap: var(--esp-3, 12px); }
 .reg-ajuda { margin: 0; font-size: .9rem; color: var(--tinta-2); }
-.reg-dif { margin: 0; min-height: 1.5em; font-family: var(--fonte-num); font-weight: 800; font-size: 1.25rem; color: var(--azul-escuro); }
+.reg-dif { margin: 0; min-height: 1.5em; font-family: var(--fonte-titulo); font-weight: 400; font-size: 2.5rem; line-height: 1; color: var(--vermelho); text-shadow: 2px 2px 0 var(--contorno); }
 .reg-dif--ruim { font-family: var(--fonte-corpo); font-size: .95rem; color: var(--erro); }
-.reg-erro { margin: 0; padding: var(--esp-2, 8px) var(--esp-3, 12px); color: var(--erro); background: var(--papel-2); border: 1px solid var(--erro); border-radius: var(--raio); font-weight: 600; line-height: 1.4; }
+.reg-erro { margin: 0; padding: var(--esp-2, 8px) var(--esp-3, 12px); color: var(--erro); background: #fff; border: 3px solid var(--erro); border-radius: 0; font-weight: 600; line-height: 1.4; }
 .reg textarea { width: 100%; font: inherit; padding: var(--esp-2, 8px); resize: vertical; }
 .reg input { min-height: 44px; }
 @media (min-width: 560px) { .prog-stats { grid-template-columns: repeat(6, 1fr); } }

@@ -27,10 +27,25 @@
     container.appendChild(h('h1', { class: 'titulo-tela' }, nome ? 'Bora, ' + nome : 'Hoje'));
     container.appendChild(h('p', { class: 'hoje-data' }, ui.fmtData(data, 'longa')));
 
+    container.appendChild(blocoBackup());
     container.appendChild(blocoSalto());
     container.appendChild(blocoDia());
     container.appendChild(blocoCheckin());
     container.appendChild(blocoDica());
+
+    /* ---------- lembrete de backup ---------- */
+    function blocoBackup() {
+      var dias = store.diasSemBackup();
+      if (dias === null || dias < 7) return document.createDocumentFragment();
+      var u = store.ultimoBackup();
+      return h('section', { class: 'hoje-backup', role: 'status' },
+        h('p', { class: 'hoje-backup__t' }, u ? 'Faz ' + dias + ' dias sem backup' : 'Você ainda não fez backup'),
+        h('p', { class: 'hoje-backup__p' }, 'Seus dados só existem neste aparelho. Se o navegador limpar, você perde tudo.'),
+        h('button', { type: 'button', class: 'btn btn--primario', onclick: function () {
+          HhW.nav.ir('dicas');
+          setTimeout(function () { var el = document.getElementById('dicas-backup'); if (el) el.scrollIntoView({ block: 'center' }); }, 60);
+        } }, 'Fazer backup agora'));
+    }
 
     /* ---------- salto ---------- */
     function blocoSalto() {
