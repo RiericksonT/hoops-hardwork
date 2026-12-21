@@ -1,0 +1,137 @@
+/* Telas C: primeiro uso, Hoje e Agenda. Só estilos específicos; base em app.css. */
+
+/* ---- compartilhado entre Hoje e Agenda: lista de exercícios ---- */
+.hoje-ex { display: grid; gap: var(--esp-2, 8px); margin: var(--esp-3, 12px) 0; padding: 0; list-style: none; }
+.hoje-ex__item {
+  display: flex; align-items: flex-start; gap: var(--esp-3, 12px); width: 100%; min-height: 64px;
+  padding: var(--esp-3, 12px); text-align: left; font: inherit; color: var(--tinta);
+  background: var(--papel); border: 2px solid var(--linha); border-radius: var(--raio);
+  cursor: pointer; touch-action: manipulation; transition: background-color .15s ease-out, border-color .15s ease-out;
+}
+.hoje-ex__item:active { background: var(--papel-2); }
+.hoje-ex__item:focus-visible, .hoje-rpe__n:focus-visible, .onb-dia:focus-visible, .agenda-dia__cab:focus-visible {
+  outline: 3px solid var(--azul); outline-offset: 2px;
+}
+.hoje-ex__item--on { background: var(--papel-2); border-color: var(--ok); }
+.hoje-ex__item--leitura { cursor: default; }
+.hoje-ex__caixa {
+  flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin-top: 2px;
+  border: 2px solid var(--tinta); border-radius: 8px; background: var(--papel); color: var(--papel);
+}
+.hoje-ex__item--on .hoje-ex__caixa { background: var(--ok); border-color: var(--ok); }
+.hoje-ex__caixa--off { border-color: var(--linha); }
+.hoje-ex__txt { display: grid; gap: 2px; min-width: 0; }
+.hoje-ex__nome { font-weight: 700; font-size: 1.0625rem; }
+.hoje-ex__item--on .hoje-ex__nome { text-decoration: line-through; text-decoration-thickness: 2px; }
+.hoje-ex__meta { font-family: var(--fonte-num); font-weight: 700; color: var(--azul-escuro); }
+.hoje-ex__nota { color: var(--tinta-2); font-size: .9375rem; }
+
+/* ---- Hoje ---- */
+.hoje-data { margin: 0 0 var(--esp-4, 16px); color: var(--tinta-2); }
+.hoje-data::first-letter { text-transform: uppercase; }
+.hoje > section + section { margin-top: var(--esp-4, 16px); }
+.hoje-h { margin: 0 0 var(--esp-2, 8px); font-family: var(--fonte-titulo); font-size: 1.375rem; font-style: italic; text-transform: uppercase; line-height: 1.1; }
+.hoje-tarja { display: grid; gap: 2px; }
+.hoje-tarja__un { font-size: .4em; }
+.hoje-tarja__rec { font-family: var(--fonte-num); font-weight: 700; }
+.hoje-vazio .hoje-vazio__t { font-family: var(--fonte-titulo); font-size: 1.25rem; margin: 0 0 var(--esp-2, 8px); }
+.hoje-vazio .btn { margin-top: var(--esp-3, 12px); }
+.hoje-dia__topo { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--esp-3, 12px); }
+.hoje-dia__topo .hoje-h { margin: 0; }
+.hoje-dia--rachao { border-color: var(--vermelho); }
+.hoje-prog { display: flex; align-items: center; gap: var(--esp-3, 12px); margin: var(--esp-3, 12px) 0; }
+.hoje-prog__barra { flex: 1; height: 12px; background: var(--papel-2); border: 1px solid var(--linha); border-radius: 6px; overflow: hidden; }
+.hoje-prog__cheio { display: block; height: 100%; background: var(--azul); transition: width .2s ease-out; }
+.hoje-prog__txt { font-weight: 700; min-width: 3ch; text-align: right; }
+.hoje-feito { display: flex; align-items: center; gap: var(--esp-2, 8px); margin: 0; font-weight: 700; color: var(--ok); }
+.hoje-aviso, .hoje-prox { margin: var(--esp-2, 8px) 0 0; color: var(--tinta-2); font-size: .9375rem; }
+.hoje-rpe { margin-top: var(--esp-3, 12px); }
+.hoje-rpe__t { margin: 0 0 var(--esp-2, 8px); font-weight: 700; }
+.hoje-rpe__grade { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--esp-2, 8px); }
+.hoje-rpe__n {
+  min-height: 56px; font-family: var(--fonte-titulo); font-size: 1.5rem; font-weight: 800; color: var(--tinta);
+  background: var(--papel); border: 2px solid var(--linha); border-radius: var(--raio); cursor: pointer; touch-action: manipulation;
+}
+.hoje-rpe__n--on { background: var(--azul); border-color: var(--azul-escuro); color: #fff; }
+.hoje-rpe__acoes, .onb-acoes { display: flex; gap: var(--esp-3, 12px); margin-top: var(--esp-3, 12px); }
+.hoje-rpe__acoes .btn:last-child, .onb-acoes .btn:last-child { flex: 1; }
+.hoje-rpe__acoes .btn:disabled { opacity: .5; cursor: not-allowed; }
+.hoje-checkin__campos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp-3, 12px); margin-bottom: var(--esp-3, 12px); }
+.hoje-dica__texto { margin: 0 0 var(--esp-3, 12px); max-width: 65ch; line-height: 1.5; }
+.hoje-dica__titulo { margin: 0 0 var(--esp-1, 4px); font-weight: 700; }
+.hoje-dica__meta { display: flex; align-items: center; gap: var(--esp-2, 8px); margin: 0 0 var(--esp-3, 12px); color: var(--tinta-2); font-size: .9375rem; }
+.hoje-dica__carregando { display: grid; gap: var(--esp-2, 8px); margin-bottom: var(--esp-3, 12px); }
+.hoje-sk { display: block; height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--papel-2), var(--linha), var(--papel-2)); background-size: 200% 100%; animation: hoje-sk 1.2s linear infinite; }
+.hoje-sk--curto { width: 60%; }
+@keyframes hoje-sk { to { background-position: -200% 0; } }
+
+/* ---- Agenda ---- */
+.agenda-nav { display: flex; align-items: center; gap: var(--esp-3, 12px); margin-bottom: var(--esp-3, 12px); }
+.agenda-nav__b { flex: none; width: 52px; min-height: 52px; padding: 0; display: grid; place-items: center; }
+.agenda-nav__txt { flex: 1; display: grid; text-align: center; }
+.agenda-nav__faixa { font-family: var(--fonte-titulo); font-size: 1.25rem; font-weight: 800; }
+.agenda-nav__sub { color: var(--tinta-2); font-size: .9375rem; }
+.agenda-voltar { margin-bottom: var(--esp-3, 12px); }
+.agenda-lista { display: grid; gap: var(--esp-2, 8px); margin: 0; padding: 0; list-style: none; }
+.agenda-dia { background: var(--papel); border: 2px solid var(--linha); border-radius: var(--raio); overflow: hidden; }
+.agenda-dia--hoje { border-color: var(--azul); }
+.agenda-dia--rachao { border-color: var(--vermelho); }
+.agenda-dia--descanso { background: var(--papel-2); }
+.agenda-dia__cab {
+  display: flex; align-items: center; gap: var(--esp-3, 12px); width: 100%; min-height: 64px; padding: var(--esp-2, 8px) var(--esp-3, 12px);
+  font: inherit; color: var(--tinta); text-align: left; background: transparent; border: 0; cursor: pointer; touch-action: manipulation;
+}
+.agenda-dia__cab:disabled { cursor: default; color: var(--tinta-2); }
+.agenda-dia__data { flex: none; display: grid; justify-items: center; width: 44px; }
+.agenda-dia__dow { font-size: .8125rem; text-transform: uppercase; color: var(--tinta-2); font-weight: 700; }
+.agenda-dia__dia { font-family: var(--fonte-titulo); font-size: 1.5rem; font-weight: 800; line-height: 1; }
+.agenda-dia__txt { flex: 1; display: grid; min-width: 0; }
+.agenda-dia__titulo { font-weight: 700; }
+.agenda-dia__sub { color: var(--tinta-2); font-size: .9375rem; }
+.agenda-det { padding: 0 var(--esp-3, 12px) var(--esp-3, 12px); border-top: 1px solid var(--linha); }
+.agenda-det__resumo { margin: var(--esp-3, 12px) 0 0; color: var(--tinta-2); font-size: .9375rem; }
+.agenda-det__aviso { margin: 0; color: var(--tinta-2); font-size: .9375rem; }
+
+/* ---- Primeiro uso ---- */
+.onb-passos { display: flex; gap: var(--esp-2, 8px); margin: 0 0 var(--esp-4, 16px); padding: 0; list-style: none; }
+.onb-passo { flex: 1; display: flex; align-items: center; gap: var(--esp-2, 8px); padding: var(--esp-2, 8px); border-bottom: 4px solid var(--linha); color: var(--tinta-2); font-size: .875rem; }
+.onb-passo--atual { border-color: var(--vermelho); color: var(--tinta); font-weight: 700; }
+.onb-passo--feito { border-color: var(--azul); color: var(--tinta); }
+.onb-passo__n { font-family: var(--fonte-titulo); font-size: 1.25rem; font-weight: 800; }
+.onb-bloco { display: grid; gap: var(--esp-3, 12px); }
+.onb-h { margin: var(--esp-3, 12px) 0 0; font-family: var(--fonte-titulo); font-size: 1.25rem; font-style: italic; text-transform: uppercase; }
+.onb-h:first-child { margin-top: 0; }
+.onb-par { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp-3, 12px); }
+.onb-ajuda { margin: 0; color: var(--tinta-2); max-width: 65ch; }
+.onb-instr { margin: 0; padding-left: 1.25rem; display: grid; gap: var(--esp-2, 8px); max-width: 65ch; line-height: 1.45; }
+.onb-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.onb-dia {
+  min-height: 52px; padding: 0; font: inherit; font-weight: 700; color: var(--tinta); background: var(--papel);
+  border: 2px solid var(--linha); border-radius: var(--raio); cursor: pointer; touch-action: manipulation;
+}
+.onb-dia--on { background: var(--azul); border-color: var(--azul-escuro); color: #fff; }
+.onb-dia--rachao.onb-dia--on { background: var(--vermelho); border-color: var(--vermelho); }
+.onb-resultado { display: flex; align-items: baseline; gap: var(--esp-2, 8px); min-height: 3.5rem; }
+.onb-resultado__n { font-family: var(--fonte-titulo); font-size: 3.5rem; font-weight: 800; font-style: italic; line-height: 1; color: var(--azul-escuro); }
+.onb-resultado__u, .onb-resultado__ajuda { color: var(--tinta-2); }
+.onb-erro { margin: 0; color: var(--erro); font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hoje-sk { animation: none; }
+  .hoje-prog__cheio, .hoje-ex__item { transition: none; }
+}
+
+.onb .segmentos button[aria-pressed="true"] { background: var(--azul); color: #fff; }
+
+/* nível, ciclo e sensação do treino */
+.hoje-ciclo { margin: var(--esp-2, 8px) 0 0; font-weight: 700; color: var(--azul-escuro); }
+.hoje-aviso--ciclo { background: var(--papel-2); padding: var(--esp-2, 8px) var(--esp-3, 12px); border-radius: var(--raio, 8px); }
+.hoje-legal { margin: var(--esp-3, 12px) 0 0; color: var(--tinta-2); font-size: .8125rem; line-height: 1.4; }
+.hoje-sens { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--esp-2, 8px); }
+.hoje-sens__b {
+  min-height: 52px; border: 2px solid var(--linha); border-radius: var(--raio, 8px);
+  background: var(--superficie, #fff); color: var(--tinta); font: inherit; font-weight: 800; font-size: 1.0625rem; cursor: pointer;
+}
+.hoje-sens__b--on { background: var(--azul); border-color: var(--azul-escuro); color: #fff; }
+.hoje-sens__b:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+.hoje-rpe__t--sec { margin-top: var(--esp-3, 12px); font-weight: 600; color: var(--tinta-2); }

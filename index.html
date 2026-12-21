@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hoops Hardwork</title>
+  <meta name="description" content="Treinos curtos, salto vertical e dicas para o seu basquete. Tudo no seu celular.">
+  <meta name="theme-color" content="#1d3fc4">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preload" href="fonts/barlow-condensed-900-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/tela-hoje.css">
+  <link rel="stylesheet" href="css/tela-progresso.css">
+</head>
+<body>
+  <main id="app" class="tela" tabindex="-1">
+    <div class="esqueleto" role="status" style="padding:16px"><span class="sr-only">Carregando…</span></div>
+  </main>
+  <nav id="nav" class="nav" aria-label="Navegação principal"></nav>
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  <noscript><p style="padding:16px">O Hoops Hardwork precisa de JavaScript para funcionar.</p></noscript>
+
+  <script src="js/ui.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/plan.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/screens/onboarding.js"></script>
+  <script src="js/screens/hoje.js"></script>
+  <script src="js/screens/agenda.js"></script>
+  <script src="js/screens/progresso.js"></script>
+  <script src="js/screens/dicas.js"></script>
+  <script src="js/screens/registro.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
