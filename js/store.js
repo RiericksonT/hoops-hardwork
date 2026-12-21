@@ -7,6 +7,7 @@
   var VERSAO = 1;
   var MAX_DICAS = 100;
   var MODELO_PADRAO = 'claude-sonnet-5-5';
+  var MODELO_GEMINI = 'gemini-2.5-flash';
   var assinantes = [];
 
   // ---------- utilidades ----------
@@ -164,7 +165,13 @@
   function sanIA(v) {
     v = ehObj(v) ? v : {};
     var chave = txt(v.chave, 300), modelo = txt(v.modelo, 80) || MODELO_PADRAO;
-    return { ativa: v.ativa === true, chave: chave, modelo: modelo };
+    return {
+      ativa: v.ativa === true,
+      provedor: v.provedor === 'gemini' ? 'gemini' : 'anthropic',
+      chave: chave, modelo: modelo,
+      chaveGemini: txt(v.chaveGemini, 300),
+      modeloGemini: txt(v.modeloGemini, 80) || MODELO_GEMINI
+    };
   }
 
   // Migrações: MIGRACOES[n] leva da versão n para n+1.
@@ -385,8 +392,11 @@
     p = ehObj(p) ? p : {};
     var atual = estado.ia, novo = {
       ativa: p.ativa === undefined ? atual.ativa : p.ativa === true,
+      provedor: p.provedor === undefined ? atual.provedor : p.provedor,
       chave: p.chave === undefined ? atual.chave : p.chave,
-      modelo: p.modelo === undefined ? atual.modelo : p.modelo
+      modelo: p.modelo === undefined ? atual.modelo : p.modelo,
+      chaveGemini: p.chaveGemini === undefined ? atual.chaveGemini : p.chaveGemini,
+      modeloGemini: p.modeloGemini === undefined ? atual.modeloGemini : p.modeloGemini
     };
     estado.ia = sanIA(novo);
     mudou();
@@ -397,6 +407,7 @@
   function exportarJSON() {
     var copia = JSON.parse(JSON.stringify(estado));
     copia.ia.chave = '';
+    copia.ia.chaveGemini = '';
     copia.exportadoEm = new Date().toISOString();
     return JSON.stringify(copia, null, 2);
   }
@@ -415,7 +426,7 @@
     if (o.treinos !== undefined && !ehObj(o.treinos)) return { ok: false, erro: 'Backup com treinos inválidos.' };
     var novo;
     try { novo = sanear(o); } catch (e) { return { ok: false, erro: 'Não foi possível ler o backup.' }; }
-    novo.ia = sanIA({ ativa: estado.ia.ativa, chave: estado.ia.chave, modelo: novo.ia.modelo });
+    novo.ia = sanIA({ ativa: estado.ia.ativa, provedor: estado.ia.provedor, chave: estado.ia.chave, modelo: novo.ia.modelo, chaveGemini: estado.ia.chaveGemini, modeloGemini: novo.ia.modeloGemini });
     if (o.onboarded === undefined) novo.onboarded = novo.perfil.altura > 0 || novo.saltos.length > 0;
     estado = novo;
     mudou();

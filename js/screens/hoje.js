@@ -117,7 +117,8 @@
           h('span', { class: 'hoje-ex__txt' },
             h('span', { class: 'hoje-ex__nome' }, ex.nome),
             h('span', { class: 'hoje-ex__meta num' }, ex.series + ' × ' + ex.reps),
-            ex.nota ? h('span', { class: 'hoje-ex__nota' }, ex.nota) : null)));
+            ex.nota ? h('span', { class: 'hoje-ex__nota' }, ex.nota) : null)),
+          HhW.ilus ? HhW.ilus.detalhes(ex.id) : null);
       })));
 
       sec.appendChild(h('p', { class: 'hoje-legal' },

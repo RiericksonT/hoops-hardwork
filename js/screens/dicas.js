@@ -46,32 +46,75 @@
   /* ---------- IA ---------- */
   function secIA(st) {
     var ia = st.ia || {};
+    var PROV = {
+      anthropic: { nome: 'Anthropic', rot: 'Chave de API da Anthropic', ph: 'sk-ant-…', modelo: 'claude-sonnet-5-5',
+        ajuda: 'Cobrança por uso, direto na sua conta da Anthropic (console.anthropic.com). Dá para definir um limite de gasto lá.' },
+      gemini: { nome: 'Google Gemini', rot: 'Chave de API do Google Gemini', ph: 'AIza…', modelo: 'gemini-2.5-flash',
+        ajuda: 'Tem plano gratuito com limite de uso. Gere a chave no Google AI Studio (aistudio.google.com/apikey). No plano gratuito o Google pode usar o que você envia para melhorar os serviços dele; confira os termos.' }
+    };
+    var valores = {
+      anthropic: { chave: ia.chave || '', modelo: ia.modelo || PROV.anthropic.modelo },
+      gemini: { chave: ia.chaveGemini || '', modelo: ia.modeloGemini || PROV.gemini.modelo }
+    };
+    var atual = ia.provedor === 'gemini' ? 'gemini' : 'anthropic';
+
     var ativa = h('input', { type: 'checkbox', id: 'dicas-ia-ativa', class: 'dicas-check' });
     ativa.checked = !!ia.ativa;
-    var chave = h('input', { type: 'password', id: 'dicas-chave', autocomplete: 'off', spellcheck: 'false', placeholder: 'sk-ant-…', value: ia.chave || '' });
-    var modelo = h('input', { type: 'text', id: 'dicas-modelo', autocomplete: 'off', value: ia.modelo || 'claude-sonnet-5-5' });
+    var prov = h('select', { id: 'dicas-prov' },
+      h('option', { value: 'anthropic' }, 'Anthropic (Claude), pago por uso'),
+      h('option', { value: 'gemini' }, 'Google Gemini, com plano gratuito'));
+    prov.value = atual;
+    var rotChave = h('label', { for: 'dicas-chave' }, PROV[atual].rot);
+    var chave = h('input', { type: 'password', id: 'dicas-chave', autocomplete: 'off', spellcheck: 'false', placeholder: PROV[atual].ph, value: valores[atual].chave });
+    var modelo = h('input', { type: 'text', id: 'dicas-modelo', autocomplete: 'off', value: valores[atual].modelo });
+    var ajuda = h('p', { class: 'dicas-ajuda' }, PROV[atual].ajuda);
+    var enviaPara = h('span', null, PROV[atual].nome);
     var aviso = h('p', { role: 'status', hidden: true });
-    var payload = '';
-    try { payload = JSON.stringify(HhW.ai.payload(st, 'manual'), null, 2); } catch (e) { payload = 'Prévia indisponível.'; }
+    var preview = h('pre', { class: 'dicas-pre', tabindex: '0' });
+    function atualizarPrevia() {
+      var copia = JSON.parse(JSON.stringify(st));
+      copia.ia = copia.ia || {};
+      copia.ia.provedor = atual;
+      try { preview.textContent = JSON.stringify(HhW.ai.payload(copia, 'manual'), null, 2); } catch (e) { preview.textContent = 'Prévia indisponível.'; }
+    }
+    atualizarPrevia();
+
+    prov.addEventListener('change', function () {
+      valores[atual] = { chave: chave.value.trim(), modelo: modelo.value.trim() || PROV[atual].modelo };
+      atual = prov.value === 'gemini' ? 'gemini' : 'anthropic';
+      rotChave.textContent = PROV[atual].rot;
+      chave.placeholder = PROV[atual].ph;
+      chave.value = valores[atual].chave;
+      modelo.value = valores[atual].modelo;
+      ajuda.textContent = PROV[atual].ajuda;
+      enviaPara.textContent = PROV[atual].nome;
+      atualizarPrevia();
+    });
 
     function salvar(e) {
       e.preventDefault();
-      var c = chave.value.trim(), m = modelo.value.trim() || 'claude-sonnet-5-5';
-      if (ativa.checked && !c) { msg(aviso, 'Cole a chave de API para ligar a IA, ou desligue a opção.', false); chave.focus(); return; }
-      HhW.store.configurarIA({ ativa: ativa.checked, chave: c, modelo: m });
-      HhW.ui.toast(ativa.checked ? 'IA ligada' : 'IA desligada');
+      valores[atual] = { chave: chave.value.trim(), modelo: modelo.value.trim() || PROV[atual].modelo };
+      if (ativa.checked && !valores[atual].chave) { msg(aviso, 'Cole a chave de API para ligar a IA, ou desligue a opção.', false); chave.focus(); return; }
+      HhW.store.configurarIA({
+        ativa: ativa.checked, provedor: atual,
+        chave: valores.anthropic.chave, modelo: valores.anthropic.modelo,
+        chaveGemini: valores.gemini.chave, modeloGemini: valores.gemini.modelo
+      });
+      HhW.ui.toast(ativa.checked ? 'IA ligada (' + PROV[atual].nome + ')' : 'IA desligada');
     }
     return h('section', { class: 'dicas-sec' }, faixa('Dicas por IA'),
       h('form', { class: 'dicas-form', onsubmit: salvar, novalidate: true },
         h('label', { class: 'dicas-liga', for: 'dicas-ia-ativa' }, ativa, h('span', null, 'Usar IA para gerar dicas')),
-        h('div', { class: 'campo' }, h('label', { for: 'dicas-chave' }, 'Chave de API da Anthropic'), chave),
+        h('div', { class: 'campo' }, h('label', { for: 'dicas-prov' }, 'Serviço de IA'), prov),
+        h('div', { class: 'campo' }, rotChave, chave),
         h('div', { class: 'campo' }, h('label', { for: 'dicas-modelo' }, 'Modelo'), modelo),
+        ajuda,
         aviso,
         h('button', { type: 'submit', class: 'btn btn--sec btn--bloco' }, 'Salvar configuração da IA')),
       h('div', { class: 'dicas-aviso' },
-        h('p', null, h('strong', null, 'O que sai do aparelho. '), 'Com a IA ligada, seus registros (salto, handles, peso, sono, jogos), seu nome e as notas livres são enviados à API da Anthropic para gerar a dica. Sem chave, sem internet ou com a IA desligada, as dicas vêm das regras do próprio app e nada sai daqui.'),
-        h('p', null, h('strong', null, 'Sobre a chave. '), 'Ela fica guardada só neste navegador e é enviada apenas à Anthropic. Qualquer pessoa com acesso a este navegador pode vê-la: não use em aparelho compartilhado.')),
-      h('details', { class: 'dicas-detalhe' }, h('summary', null, 'Ver o que seria enviado agora'), h('pre', { class: 'dicas-pre', tabindex: '0' }, payload)));
+        h('p', null, h('strong', null, 'O que sai do aparelho. '), 'Com a IA ligada, seus registros (salto, handles, peso, sono, jogos), seu nome e as notas livres são enviados a ', enviaPara, ' para gerar a dica. Sem chave, sem internet ou com a IA desligada, as dicas vêm das regras do próprio app e nada sai daqui.'),
+        h('p', null, h('strong', null, 'Sobre a chave. '), 'Ela fica guardada só neste navegador e é enviada apenas ao serviço escolhido. Qualquer pessoa com acesso a este navegador pode vê-la: não use em aparelho compartilhado.')),
+      h('details', { class: 'dicas-detalhe' }, h('summary', null, 'Ver o que seria enviado agora'), preview));
   }
 
   /* ---------- perfil ---------- */

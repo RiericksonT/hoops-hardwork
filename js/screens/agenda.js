@@ -103,12 +103,13 @@
             h('span', { class: 'hoje-ex__meta num' }, ex.series + ' × ' + ex.reps),
             ex.nota ? h('span', { class: 'hoje-ex__nota' }, ex.nota) : null)
         ];
-        if (!marcavel) return h('li', null, h('div', { class: 'hoje-ex__item hoje-ex__item--leitura' }, conteudo));
+        var ver = HhW.ilus ? HhW.ilus.detalhes(ex.id) : null;
+        if (!marcavel) return h('li', null, h('div', { class: 'hoje-ex__item hoje-ex__item--leitura' }, conteudo), ver);
         return h('li', null, h('button', {
           type: 'button', class: 'hoje-ex__item' + (on ? ' hoje-ex__item--on' : ''),
           role: 'checkbox', 'aria-checked': String(on),
           onclick: function () { store.toggleExercicio(d.data, ex.id); }
-        }, conteudo));
+        }, conteudo), ver);
       })));
       if (!marcavel) box.appendChild(h('p', { class: 'agenda-det__aviso' }, 'Dá para marcar os exercícios a partir do próprio dia.'));
       return box;

@@ -144,3 +144,21 @@
 .hoje-backup__t { margin: 0; font-family: var(--fonte-titulo); font-size: 1.875rem; line-height: .95; text-transform: uppercase; }
 .hoje-backup__p { margin: 0; font-weight: 600; }
 .hoje-backup .btn { justify-self: start; }
+
+/* "Ver como fazer": quadros de ilustração de cada exercício */
+.ilus-det { margin: 0 0 var(--esp-3, 12px) 48px; }
+.ilus-det > summary {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--esp-3, 12px);
+  font-family: var(--fonte-num); font-size: .6875rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  background: var(--superficie); border: 2px solid var(--contorno); box-shadow: var(--sombra-p); cursor: pointer; list-style: none;
+}
+.ilus-det > summary::-webkit-details-marker { display: none; }
+.ilus-det > summary::before { content: "▶"; margin-right: var(--esp-2, 8px); font-size: .625rem; color: var(--vermelho); }
+.ilus-det[open] > summary::before { content: "▼"; }
+.ilus-det > summary:focus-visible { outline: 3px solid var(--vermelho); outline-offset: 2px; }
+.ilus { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: var(--esp-2, 8px); margin-top: var(--esp-3, 12px); }
+.ilus__q { margin: 0; display: grid; gap: var(--esp-1, 4px); align-content: start; }
+.ilus__q svg { width: 100%; height: auto; display: block; border: 3px solid var(--contorno); background: #fff3d6; }
+.ilus__q figcaption { font-size: .8125rem; line-height: 1.25; color: var(--tinta); font-weight: 600; }
+.ilus__n { display: inline-grid; place-items: center; min-width: 1.25rem; padding: 0 3px; margin-right: 2px; background: var(--vermelho); color: #fff; border: 2px solid var(--contorno); font-family: var(--fonte-num); font-size: .625rem; font-weight: 700; }
+@media (max-width: 380px) { .ilus-det { margin-left: 0; } }
