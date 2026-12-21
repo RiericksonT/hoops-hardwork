@@ -156,9 +156,20 @@
 .ilus-det > summary::before { content: "▶"; margin-right: var(--esp-2, 8px); font-size: .625rem; color: var(--vermelho); }
 .ilus-det[open] > summary::before { content: "▼"; }
 .ilus-det > summary:focus-visible { outline: 3px solid var(--vermelho); outline-offset: 2px; }
-.ilus { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: var(--esp-2, 8px); margin-top: var(--esp-3, 12px); }
+.ilus { margin-top: var(--esp-3, 12px); display: grid; gap: var(--esp-3, 12px); }
+.ilus__quadros { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: var(--esp-2, 8px); }
 .ilus__q { margin: 0; display: grid; gap: var(--esp-1, 4px); align-content: start; }
 .ilus__q svg { width: 100%; height: auto; display: block; border: 3px solid var(--contorno); background: #fff3d6; }
 .ilus__q figcaption { font-size: .8125rem; line-height: 1.25; color: var(--tinta); font-weight: 600; }
 .ilus__n { display: inline-grid; place-items: center; min-width: 1.25rem; padding: 0 3px; margin-right: 2px; background: var(--vermelho); color: #fff; border: 2px solid var(--contorno); font-family: var(--fonte-num); font-size: .625rem; font-weight: 700; }
 @media (max-width: 380px) { .ilus-det { margin-left: 0; } }
+
+.ilus__q figcaption strong { font-weight: 800; }
+.ilus__d { display: block; margin-top: 2px; font-size: .75rem; font-weight: 500; color: var(--tinta-2); line-height: 1.3; }
+.ilus__texto { display: grid; gap: var(--esp-2, 8px); padding: var(--esp-3, 12px); background: #fff; border: 3px solid var(--contorno); }
+.ilus__foco { margin: 0; display: flex; align-items: center; gap: var(--esp-2, 8px); font-size: .875rem; }
+.ilus__anel { flex: none; width: 16px; height: 16px; border-radius: 50%; background: rgba(242,106,27,.32); border: 2px dashed var(--laranja); }
+.ilus__h { margin: var(--esp-2, 8px) 0 0; font-family: var(--fonte-titulo); font-weight: 400; font-size: 1.5rem; line-height: 1; text-transform: uppercase; color: var(--azul-escuro); }
+.ilus__h--erro { color: var(--vermelho); }
+.ilus__lista { margin: 0; padding-left: 1.25rem; display: grid; gap: 6px; font-size: .9375rem; line-height: 1.4; }
+.ilus__lista li::marker { color: var(--vermelho); font-weight: 800; }

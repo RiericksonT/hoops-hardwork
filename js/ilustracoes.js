@@ -5,7 +5,7 @@
   'use strict';
   var HhW = window.HhW = window.HhW || {};
 
-  var INK = '#1b1636', FAR = '#7b72a0', SHIRT = '#d7263d', PAPER = '#fff8e8', ORANGE = '#f26a1b', GOLD = '#ffc72c', WOOD = '#c99a52';
+  var AZUL = '#2a3f9e', INK = '#1b1636', FAR = '#7b72a0', SHIRT = '#d7263d', PAPER = '#fff8e8', ORANGE = '#f26a1b', GOLD = '#ffc72c', WOOD = '#c99a52';
 
   /* Poses: pontos [x, y] num quadro de 100 de largura, chão em y = 120.
      h cabeça, n pescoço, p quadril; k joelho, f pé; e cotovelo, d mão (lado de perto);
@@ -58,18 +58,50 @@
   function pl(a, b, c, cor, w) {
     return '<polyline points="' + a.join(',') + ' ' + b.join(',') + ' ' + c.join(',') + '" fill="none" stroke="' + cor + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>';
   }
-  function boneco(o, dx, dy) {
+  function ponto(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+  function pe(f) {
+    // tênis: sola de tinta e cabedal claro
+    return ln(f, [f[0] + 9, f[1]], INK, 8) + ln([f[0] + 1, f[1]], [f[0] + 8, f[1]], PAPER, 3.5);
+  }
+  // Onde fica cada grupo muscular, calculado a partir da pose.
+  function focoPonto(nome, o) {
+    if (nome === 'gluteo') return [o.p[0] - 3, o.p[1] - 1];
+    if (nome === 'quad') return ponto(o.p, o.k, 0.5);
+    if (nome === 'post') return ponto(o.p, o.k, 0.45);
+    if (nome === 'pant') return ponto(o.k, o.f, 0.5);
+    if (nome === 'core') return ponto(o.n, o.p, 0.5);
+    if (nome === 'ombro') return o.n;
+    return null;
+  }
+  function boneco(o, dx, dy, foco) {
     var lado = o.s !== false;
     var longe = lado ? FAR : INK;
     var s = '<g transform="translate(' + (dx || 0) + ',' + (dy || 0) + ')">';
+    // lado de longe
     s += pl(o.p, o.k2, o.f2, longe, 6);
-    if (lado) s += ln(o.f2, [o.f2[0] + 8, o.f2[1]], longe, 5);
+    s += ln(o.p, ponto(o.p, o.k2, 0.45), lado ? '#3c4a9e' : AZUL, 9);
+    if (lado) s += ln(o.f2, [o.f2[0] + 8, o.f2[1]], longe, 6);
     s += pl(o.n, o.e2, o.d2, longe, 5);
-    s += ln(o.n, o.p, SHIRT, 13);
+    // tronco: camisa vermelha com gola clara e detalhe da bermuda
+    s += ln(o.n, o.p, SHIRT, 14);
+    s += ln(ponto(o.n, o.p, 0.04), ponto(o.n, o.p, 0.04), PAPER, 7);
+    s += ln(ponto(o.n, o.p, 0.78), o.p, AZUL, 15);
+    // lado de perto
     s += pl(o.p, o.k, o.f, INK, 6);
-    if (lado) s += ln(o.f, [o.f[0] + 8, o.f[1]], INK, 5);
+    s += ln(o.p, ponto(o.p, o.k, 0.45), AZUL, 10);
+    if (lado) s += pe(o.f);
     s += pl(o.n, o.e, o.d, INK, 5);
+    s += '<circle cx="' + o.d[0] + '" cy="' + o.d[1] + '" r="3.2" fill="' + PAPER + '" stroke="' + INK + '" stroke-width="1.5"/>';
+    // cabeça: faixa vermelha e olho virado para a frente
     s += '<circle cx="' + o.h[0] + '" cy="' + o.h[1] + '" r="9" fill="' + PAPER + '" stroke="' + INK + '" stroke-width="3"/>';
+    s += '<path d="M' + (o.h[0] - 8.5) + ' ' + (o.h[1] - 3) + 'h17" stroke="' + SHIRT + '" stroke-width="3.2"/>';
+    if (lado) s += '<circle cx="' + (o.h[0] + 4) + '" cy="' + (o.h[1] + 2) + '" r="1.3" fill="' + INK + '"/>';
+    else s += '<circle cx="' + (o.h[0] - 3) + '" cy="' + (o.h[1] + 2) + '" r="1.2" fill="' + INK + '"/><circle cx="' + (o.h[0] + 3) + '" cy="' + (o.h[1] + 2) + '" r="1.2" fill="' + INK + '"/>';
+    // músculo em foco: anel laranja
+    (foco || []).forEach(function (nm) {
+      var pt = focoPonto(nm, o);
+      if (pt) s += '<circle cx="' + pt[0] + '" cy="' + pt[1] + '" r="10" fill="' + ORANGE + '" fill-opacity=".32" stroke="' + ORANGE + '" stroke-width="2.4" stroke-dasharray="3 2.5"/>';
+    });
     return s + '</g>';
   }
   function chao() {
@@ -103,9 +135,10 @@
   }
 
   /* ---------- sequências ---------- */
-  function q(pose, op, legenda) {
+  // q(pose, { dx, dy, antes, extra, foco }, titulo, detalhe)
+  function q(pose, op, titulo, detalhe) {
     op = op || {};
-    return { pose: pose, dx: op.dx, dy: op.dy, antes: op.antes || '', extra: op.extra || '', t: legenda };
+    return { pose: pose, dx: op.dx, dy: op.dy, antes: op.antes || '', extra: op.extra || '', foco: op.foco || [], t: titulo, d: detalhe || '' };
   }
 
   var CX = caixa(60, 100, 36, 20);     // caixote à direita
@@ -114,101 +147,212 @@
 
   var SEQ = {
     'aq-mobilidade': [
-      q(P.deep, null, 'Agache fundo e segure 2 s'),
-      q(P.bridge1, null, 'Ponte: suba o quadril'),
-      q(P.ankle, { extra: seta(70, 112, 70, 102) }, 'Círculos com o tornozelo')
+      q(P.deep, { foco: ['gluteo', 'quad'] }, 'Agachamento fundo', 'Calcanhares no chão, tronco erguido. Segure 2 s.'),
+      q(P.bridge1, { foco: ['gluteo'], extra: seta(56, 84, 56, 68) }, 'Ponte de glúteo', 'Suba o quadril apertando o glúteo. 8 repetições.'),
+      q(P.ankle, { extra: seta(70, 112, 70, 102) }, 'Círculos de tornozelo', '10 voltas para cada lado, devagar.')
     ],
     'aterrissagem': [
-      q(P.stand, null, 'Pulo curto'),
-      q(P.air, { dy: 8, extra: seta(80, 50, 80, 24) }, 'No ar'),
-      q(P.soft, null, 'Pouse macio e segure 2 s')
+      q(P.stand, null, 'Posição inicial', 'Pés na largura dos ombros, olhar à frente.'),
+      q(P.air, { dy: 8, extra: seta(80, 50, 80, 24) }, 'Pulo curto', 'Sem buscar altura: o foco é a técnica.'),
+      q(P.soft, { foco: ['quad', 'gluteo'] }, 'Pouse e segure 2 s', 'Joelhos macios para a frente, quadril para trás, som baixo.')
     ],
     'cmj': [
-      q(P.squat, null, 'Agache rápido, braços atrás'),
-      q(P.air, { extra: seta(82, 60, 82, 24) }, 'Exploda para cima'),
-      q(P.soft, null, 'Pouse macio')
+      q(P.stand, null, 'Em pé', 'Pés na largura do quadril, braços soltos.'),
+      q(P.squat, { foco: ['quad', 'gluteo'] }, 'Desça rápido', 'Um quarto a meio agachamento, braços para trás.'),
+      q(P.air, { extra: seta(82, 60, 82, 24), foco: ['quad', 'pant'] }, 'Exploda', 'Estenda quadril, joelho e tornozelo. Braços sobem juntos.'),
+      q(P.soft, { foco: ['quad'] }, 'Pouse macio', 'Absorva o impacto e recomece com calma.')
     ],
     'caixote': [
-      q(P.squat, { dx: -12, antes: CX }, 'Agache, braços atrás'),
-      q(P.air, { dx: 16, dy: -6, antes: CX }, 'Salte sobre o caixote'),
-      q(P.stand, { dx: 28, dy: -20, antes: CX }, 'Pouse em cima e desça andando')
+      q(P.squat, { dx: -12, antes: CX, foco: ['quad', 'gluteo'] }, 'Agache rápido', 'Braços para trás, olhar no caixote.'),
+      q(P.air, { dx: 16, dy: -6, antes: CX, foco: ['pant'] }, 'Salte sobre o caixote', 'Braços sobem e os pés passam por cima da borda.'),
+      q(P.soft, { dx: 28, dy: -20, antes: CX, foco: ['quad'] }, 'Pouse em cima', 'Dois pés juntos, joelhos macios, sem afundar.'),
+      q(P.stand, { dx: 4, antes: CX, extra: seta(62, 86, 34, 100) }, 'Desça andando', 'Um pé de cada vez. Nunca pule para baixo.')
     ],
     'profundidade': [
-      q(P.stand, { dx: -26, dy: -16, antes: CXE }, 'Suba no degrau baixo'),
-      q(P.fall, { dx: 6, dy: -8, antes: CXE, extra: seta(76, 56, 76, 90) }, 'Desça sem pular'),
-      q(P.air, { dx: 24, antes: CXE, extra: seta(90, 66, 90, 28) }, 'Toque o chão e salte já')
+      q(P.stand, { dx: -26, dy: -16, antes: CXE }, 'Suba no degrau baixo', '20 a 30 cm, na beirada.'),
+      q(P.fall, { dx: 6, dy: -8, antes: CXE, extra: seta(76, 56, 76, 90) }, 'Passo para fora', 'Deixe o corpo cair, sem pular.'),
+      q(P.air, { dx: 24, antes: CXE, extra: seta(90, 66, 90, 28), foco: ['pant', 'quad'] }, 'Toque e salte', 'Chão rápido e salto máximo, quase sem afundar.')
     ],
     'salto-unilateral': [
-      q(P.soft1, { dx: -12, antes: CX }, 'Agache em um pé'),
-      q(P.air1, { dx: 16, dy: -6, antes: CX }, 'Salte para o degrau'),
-      q(P.stepTop, { dx: 28, dy: -20, antes: CX }, 'Pouse em um pé só')
+      q(P.soft1, { dx: -12, antes: CX, foco: ['quad'] }, 'Agache em um pé', 'Joelho alinhado com o pé, braços para trás.'),
+      q(P.air1, { dx: 16, dy: -6, antes: CX, foco: ['pant'] }, 'Salte para o degrau', 'A outra perna fica dobrada, sem tocar.'),
+      q(P.stepTop, { dx: 28, dy: -20, antes: CX, foco: ['quad'] }, 'Pouse em um pé só', 'Equilibre 1 s e desça andando.')
     ],
     'pogos': [
-      q(P.toes, { extra: seta(84, 112, 84, 96) }, 'Joelho quase reto, na ponta'),
-      q(P.hop, null, 'Salte pouco e rápido')
+      q(P.toes, { extra: seta(84, 112, 84, 96), foco: ['pant'] }, 'Posição', 'Joelho quase reto, peso na ponta dos pés.'),
+      q(P.hop, { foco: ['pant'] }, 'Salte e volte rápido', 'Pequenos saltos, como uma mola, só com os tornozelos.')
     ],
     'afundo': [
-      q(P.hold, null, 'Em pé, mãos na cintura'),
-      q(P.lunge, { extra: seta(36, 66, 36, 92) }, 'Passo à frente, desça o joelho de trás')
+      q(P.hold, null, 'Em pé', 'Mãos na cintura, tronco reto.'),
+      q(P.lunge, { extra: seta(36, 66, 36, 92), foco: ['quad', 'gluteo'] }, 'Passo e desça', 'Joelho de trás quase toca o chão; o da frente fica sobre o pé.')
     ],
     'stepup': [
-      q(P.step1, { antes: CX }, 'Pé inteiro no degrau'),
-      q(P.step2, { dx: 18, dy: -20, antes: CX }, 'Suba e leve o joelho')
+      q(P.step1, { antes: CX, foco: ['quad', 'gluteo'] }, 'Pé inteiro no degrau', 'Apoie todo o pé; o de baixo só acompanha.'),
+      q(P.step2, { dx: 18, dy: -20, antes: CX, foco: ['gluteo'] }, 'Suba e leve o joelho', 'No topo, fique em pé e desça devagar.')
     ],
     'romeno': [
-      q(P.hold, null, 'Em pé, peso à frente'),
-      q(P.hinge, { extra: seta(14, 70, 14, 86) }, 'Quadril para trás, costas retas')
+      q(P.hold, null, 'Em pé', 'Joelhos levemente dobrados, mochila perto das pernas.'),
+      q(P.hinge, { extra: seta(14, 70, 14, 86), foco: ['post', 'gluteo'] }, 'Quadril para trás', 'Costas retas até sentir a coxa alongar.')
     ],
     'posterior': [
-      q(P.bridge0, null, 'Deite, pés apoiados'),
-      q(P.bridge1, { extra: seta(56, 84, 56, 66) }, 'Suba o quadril'),
-      q(P.nordic, { extra: seta(58, 78, 76, 86) }, 'Nordic: desça o corpo devagar')
+      q(P.bridge0, null, 'Deite e apoie os pés', 'Joelhos dobrados, braços ao lado do corpo.'),
+      q(P.bridge1, { extra: seta(56, 84, 56, 66), foco: ['gluteo', 'post'] }, 'Suba o quadril', 'Linha do ombro ao joelho. Segure 1 a 2 s.'),
+      q(P.nordic, { extra: seta(58, 78, 76, 86), foco: ['post'] }, 'Versão Nordic', 'Ajoelhado, desça o corpo bem devagar com as mãos prontas.')
     ],
     'panturrilha': [
-      q(P.stand, { dy: -16, antes: DEGRAU }, 'Calcanhar desce'),
-      q(P.toes, { dy: -18, antes: DEGRAU, extra: seta(84, 94, 84, 76) }, 'Suba na ponta dos pés')
+      q(P.stand, { dy: -16, antes: DEGRAU, foco: ['pant'] }, 'Calcanhar desce', 'Ponta do pé no degrau, desça devagar.'),
+      q(P.toes, { dy: -18, antes: DEGRAU, extra: seta(84, 94, 84, 76), foco: ['pant'] }, 'Suba na ponta', 'Segure 1 s no topo e desça em 2 a 3 s.')
     ],
     'equilibrio': [
-      q(P.balance, null, 'Um pé só, olhos num ponto fixo')
+      q(P.balance, { foco: ['core'] }, 'Um pé só', 'Olhos num ponto fixo, joelho de apoio solto. 20 s.')
     ],
     'handles-base': [
-      q(P.guardaD, { extra: bola(70, 100) }, 'Bola baixa, quadril baixo'),
-      q(P.guardaE, { extra: bola(32, 100) + seta(58, 104, 42, 104) }, 'Cruze rápido na frente'),
-      q(P.guardaD, { extra: bola(70, 100) + seta(42, 104, 58, 104) }, 'Cabeça erguida')
+      q(P.guardaD, { extra: bola(70, 100) }, 'Postura baixa', 'Joelhos dobrados, quique na altura do joelho.'),
+      q(P.guardaE, { extra: bola(32, 100) + seta(58, 104, 42, 104) }, 'Cruze na frente', 'Rápido e baixo, com a ponta dos dedos.'),
+      q(P.guardaD, { extra: bola(70, 100) + seta(42, 104, 58, 104) }, 'Volte e erga a cabeça', 'Olhe para frente, não para a bola.')
     ],
     'handles-final': [
-      q(P.guardaD, { extra: bola(70, 100) }, 'Bola baixa'),
-      q(P.guardaE, { extra: bola(32, 100) + seta(58, 104, 42, 104) }, 'Troque de mão sem olhar')
+      q(P.guardaD, { extra: bola(70, 100) }, 'Bola baixa', 'Postura baixa e bola controlada.'),
+      q(P.guardaE, { extra: bola(32, 100) + seta(58, 104, 42, 104) }, 'Troque de mão', 'Mantenha o ritmo e o olhar erguido.')
     ],
     'handles-teste': [
-      q(P.guardaD, { extra: bola(70, 100) + relogio(16, 16) }, 'Cronometre 30 s'),
-      q(P.guardaE, { extra: bola(32, 100) + seta(58, 104, 42, 104) + relogio(84, 16) }, 'Cada troca conta 1')
+      q(P.guardaD, { extra: bola(70, 100) + relogio(16, 16) }, 'Cronometre 30 s', 'Comece com a bola numa mão.'),
+      q(P.guardaE, { extra: bola(32, 100) + seta(58, 104, 42, 104) + relogio(84, 16) }, 'Conte cada troca', 'Cada passagem de mão conta 1.')
     ],
     'handles-ensaio': [
-      q(P.guardaD, { extra: bola(70, 100) + relogio(16, 16) }, 'Cronometre 30 s'),
-      q(P.guardaE, { extra: bola(32, 100) + seta(58, 104, 42, 104) + relogio(84, 16) }, 'Cada troca conta 1')
+      q(P.guardaD, { extra: bola(70, 100) + relogio(16, 16) }, 'Cronometre 30 s', 'Ensaio: treine o teste sem pressão.'),
+      q(P.guardaE, { extra: bola(32, 100) + seta(58, 104, 42, 104) + relogio(84, 16) }, 'Conte cada troca', 'Cada passagem de mão conta 1.')
     ],
     'handles-habilidade': [
-      q(P.guardaD, { extra: bola(70, 100) }, 'Comece com a bola de lado'),
-      q(P.guardaM, { extra: bola(50, 106) + seta(68, 100, 56, 108) }, 'Passe a bola por entre as pernas'),
-      q(P.guardaE, { extra: bola(32, 100) }, 'Saia na outra mão')
+      q(P.guardaD, { extra: bola(70, 100) }, 'Comece de lado', 'Bola baixa, postura firme.'),
+      q(P.guardaM, { extra: bola(50, 106) + seta(68, 100, 56, 108) }, 'Passe pelas pernas', 'Movimento da habilidade da semana, devagar.'),
+      q(P.guardaE, { extra: bola(32, 100) }, 'Saia na outra mão', 'Já com a cabeça erguida.')
     ],
     'handles-mao-fraca': [
-      q(P.guardaE, { extra: bola(32, 100) }, 'Quique com a mão fraca'),
-      q(P.guardaD, { extra: bola(70, 100) + seta(42, 104, 58, 104) }, 'Cruze e saia sem olhar')
+      q(P.guardaE, { extra: bola(32, 100) }, 'Quique com a mão fraca', 'Postura baixa, só a mão fraca.'),
+      q(P.guardaD, { extra: bola(70, 100) + seta(42, 104, 58, 104) }, 'Cruze e saia', 'Sem passar a bola logo para a mão forte.')
     ],
     'teste-salto': [
-      q(P.reach, { antes: parede(), extra: marca(26, INK) }, 'Parado: marque o ponto alto'),
-      q(P.reachAir, { antes: parede(), extra: marca(26, INK) + marca(-6, SHIRT) }, 'Salte e marque mais alto')
+      q(P.reach, { antes: parede(), extra: marca(26, INK) }, 'Parado: marque o alto', 'Calcanhares no chão, braço esticado.'),
+      q(P.reachAir, { antes: parede(), extra: marca(26, INK) + marca(-6, SHIRT), foco: ['pant', 'quad'] }, 'Salte e marque', 'A distância entre as marcas é o seu salto.')
     ]
+  };
+
+  /* ---------- textos de apoio ---------- */
+  var DET = {
+    'aq-mobilidade': {
+      foco: 'Tornozelos, quadril, glúteos e ombros',
+      passos: ['Faça 10 círculos com cada tornozelo, de pé, apoiado numa parede se precisar.', 'Agache o mais fundo que conseguir, com os calcanhares no chão, e segure 2 s.', 'Deite de costas com os pés apoiados e suba o quadril apertando o glúteo, 8 vezes.', 'Faça círculos lentos com os braços e com o quadril para soltar as articulações.'],
+      erros: ['Pular essa parte para ganhar tempo: ela prepara tornozelos e joelhos para saltar.', 'Forçar o agachamento até doer.']
+    },
+    'aterrissagem': {
+      foco: 'Quadríceps e glúteos (absorver o impacto)',
+      passos: ['Fique em pé, pés na largura dos ombros.', 'Dê um pulo curto, sem buscar altura.', 'Pouse no meio do pé, com os joelhos macios apontando na direção dos pés e o quadril para trás.', 'Segure a posição por 2 s antes de repetir. O som do pouso deve ser baixo.'],
+      erros: ['Joelhos entrando para dentro ao pousar.', 'Pousar com as pernas esticadas ou fazendo barulho.', 'Pular alto demais: aqui o objetivo é a técnica.']
+    },
+    'cmj': {
+      foco: 'Quadríceps, glúteos e panturrilhas',
+      passos: ['Fique em pé, pés na largura do quadril.', 'Desça rápido até um agachamento curto, jogando os braços para trás.', 'Exploda para cima estendendo quadril, joelho e tornozelo, com os braços subindo juntos.', 'Pouse macio, como na aterrissagem, e descanse de 60 a 90 s.'],
+      erros: ['Descer devagar e fundo demais: perde a elasticidade.', 'Continuar a série cansado: pare quando a altura cair mais de 10%.', 'Pousar com o joelho entrando.']
+    },
+    'caixote': {
+      foco: 'Quadríceps, glúteos e panturrilhas',
+      passos: ['Escolha uma altura em que você pouse estável, sem afundar.', 'Agache rápido com os braços para trás.', 'Salte e pouse em cima do caixote com os dois pés, joelhos macios.', 'Fique em pé por 1 s e desça andando, um pé de cada vez.'],
+      erros: ['Caixote alto demais, obrigando a pousar muito agachado.', 'Descer pulando: aumenta o impacto sem ganho.', 'Caixote instável ou piso escorregadio.']
+    },
+    'profundidade': {
+      foco: 'Panturrilhas, quadríceps e tendões (reatividade)',
+      passos: ['Suba num degrau baixo, de 20 a 30 cm.', 'Dê um passo para fora, sem pular, e deixe o corpo cair.', 'Assim que os pés tocarem o chão, salte o mais alto possível, com contato rápido.', 'Pouse macio e descanse 90 s.'],
+      erros: ['Afundar ao tocar o chão: o contato deve ser curto.', 'Usar degrau alto demais.', 'Fazer com dor no joelho: pare na hora.']
+    },
+    'salto-unilateral': {
+      foco: 'Quadríceps e glúteos de uma perna só',
+      passos: ['Fique de frente para o degrau, apoiado em um pé.', 'Agache um pouco nessa perna e jogue os braços para trás.', 'Salte e suba no degrau pousando no mesmo pé, com o joelho alinhado ao pé.', 'Equilibre 1 s, desça andando e repita. Depois troque de perna.'],
+      erros: ['Joelho caindo para dentro.', 'Apoiar a outra perna para se ajudar.', 'Degrau alto demais.']
+    },
+    'pogos': {
+      foco: 'Panturrilhas e tornozelos',
+      passos: ['Fique em pé, joelhos quase retos, braços soltos.', 'Salte pouco, empurrando o chão só com os tornozelos.', 'Pouse na ponta do pé e já salte de novo, como uma mola.', 'Mantenha o ritmo rápido e o barulho baixo.'],
+      erros: ['Dobrar muito os joelhos.', 'Pousar com o calcanhar.', 'Saltos grandes e lentos: aqui são pequenos e rápidos.']
+    },
+    'afundo': {
+      foco: 'Quadríceps e glúteos',
+      passos: ['Fique em pé, mãos na cintura, tronco reto.', 'Dê um passo largo à frente.', 'Desça até o joelho de trás quase tocar o chão, com o joelho da frente acima do pé.', 'Empurre o chão com a perna da frente para voltar. Alterne as pernas.'],
+      erros: ['Joelho da frente passando muito do pé.', 'Tronco inclinando para frente.', 'Passo curto demais.']
+    },
+    'stepup': {
+      foco: 'Glúteos e quadríceps',
+      passos: ['Apoie o pé inteiro no degrau.', 'Suba usando só a perna de cima, sem se impulsionar com a de baixo.', 'No topo, leve o joelho da outra perna para cima.', 'Desça devagar, controlando. Repita e troque de perna.'],
+      erros: ['Empurrar com o pé de baixo.', 'Joelho caindo para dentro.', 'Subir rápido e descer sem controle.']
+    },
+    'romeno': {
+      foco: 'Parte de trás da coxa e glúteos',
+      passos: ['Fique em pé, joelhos levemente dobrados, mochila perto das pernas.', 'Leve o quadril para trás, como se fechasse uma porta com o glúteo.', 'Desça mantendo as costas retas, até sentir a parte de trás da coxa alongar.', 'Volte apertando o glúteo e empurrando o quadril para frente.'],
+      erros: ['Curvar as costas.', 'Transformar em agachamento, dobrando demais os joelhos.', 'Mochila longe do corpo.']
+    },
+    'posterior': {
+      foco: 'Glúteos e parte de trás da coxa',
+      passos: ['Deite de costas, joelhos dobrados e pés apoiados.', 'Suba o quadril apertando o glúteo, até formar uma linha do ombro ao joelho.', 'Segure 1 a 2 s no topo e desça devagar.', 'Na versão Nordic: ajoelhado com os pés presos, incline o corpo para frente o mais devagar que puder, apoiando as mãos no chão.'],
+      erros: ['Arquear a lombar no topo.', 'Subir rápido demais.', 'No Nordic, deixar o corpo cair de uma vez.']
+    },
+    'panturrilha': {
+      foco: 'Panturrilhas',
+      passos: ['Apoie a ponta dos pés na beirada do degrau, com os calcanhares para fora.', 'Desça os calcanhares devagar, abaixo do degrau.', 'Suba o mais alto que der, na ponta dos pés.', 'Segure 1 s no topo e desça em 2 a 3 s. Segure em algo para equilibrar.'],
+      erros: ['Fazer rápido e sem amplitude.', 'Dobrar os joelhos.', 'Perder o equilíbrio por falta de apoio.']
+    },
+    'equilibrio': {
+      foco: 'Tornozelo, quadril e tronco (estabilidade)',
+      passos: ['Em pé, tire um pé do chão.', 'Abra os braços para ajudar e olhe para um ponto fixo.', 'Mantenha o joelho de apoio levemente dobrado.', 'Segure 20 s e troque de perna.'],
+      erros: ['Olhar para o chão.', 'Travar o joelho de apoio.', 'Prender a respiração.']
+    },
+    'handles-base': {
+      foco: 'Mãos, antebraços e coordenação',
+      passos: ['Afaste os pés, dobre joelhos e quadril, com o tronco levemente inclinado.', 'Quique a bola baixa, na altura do joelho, com a ponta dos dedos.', 'Cruze a bola de uma mão para a outra na frente do corpo, rápido e baixo.', 'Levante a cabeça: olhe para frente, não para a bola.'],
+      erros: ['Bater na bola com a palma da mão.', 'Quicar alto e lento.', 'Olhar sempre para a bola.', 'Ficar em pé, sem postura baixa.']
+    },
+    'handles-final': {
+      foco: 'Mãos e controle da bola',
+      passos: ['Fique em postura baixa, com a bola controlada.', 'Faça crossovers e outras trocas de mão em ritmo constante.', 'Mantenha a cabeça erguida.', 'Termine devagar, controlando a bola, para fechar bem o treino.'],
+      erros: ['Acelerar e perder o controle.', 'Olhar para a bola.']
+    },
+    'handles-teste': {
+      foco: 'Velocidade de mãos (30 segundos)',
+      passos: ['Marque 30 s no cronômetro do celular.', 'Faça crossovers contínuos, de uma mão para a outra, na frente do corpo.', 'Conte cada troca (cada vez que a bola muda de mão).', 'Anote o número no registro de handles, no botão da bola.'],
+      erros: ['Contar errado: peça para alguém contar ou grave um vídeo.', 'Quicar alto para ganhar tempo.', 'Mudar a regra entre um teste e outro.']
+    },
+    'handles-ensaio': {
+      foco: 'Velocidade de mãos (30 segundos)',
+      passos: ['Marque 30 s no cronômetro do celular.', 'Faça crossovers contínuos, de uma mão para a outra.', 'Conte cada troca, só para sentir o ritmo.', 'Este é um ensaio da semana do teste: o número não precisa ser registrado.'],
+      erros: ['Quicar alto para ganhar tempo.', 'Perder a postura baixa.']
+    },
+    'handles-habilidade': {
+      foco: 'Mãos e coordenação',
+      passos: ['Veja no texto do exercício qual é a habilidade da semana.', 'Faça devagar primeiro, com a bola controlada.', 'Aumente a velocidade só quando a bola obedecer.', 'Repita para os dois lados, sem olhar para a bola.'],
+      erros: ['Acelerar antes de dominar o movimento.', 'Treinar só com a mão forte.']
+    },
+    'handles-mao-fraca': {
+      foco: 'Mão fraca e coordenação',
+      passos: ['Use só a mão fraca para quicar, em postura baixa.', 'Faça o crossover e a saída com ela.', 'Mantenha a cabeça erguida.', 'Repita 8 vezes de cada lado.'],
+      erros: ['Passar a bola logo para a mão forte.', 'Quicar alto.']
+    },
+    'teste-salto': {
+      foco: 'Potência de salto (o número do seu salto)',
+      passos: ['Fique ao lado de uma parede lisa, com giz ou fita na ponta dos dedos.', 'De pé, calcanhares no chão e braço esticado, marque o ponto mais alto: é o alcance parado.', 'Faça um salto com contramovimento e toque a parede o mais alto possível.', 'Meça a distância entre as duas marcas. Faça 3 tentativas e registre a melhor.'],
+      erros: ['Tirar os calcanhares do chão na marca parada.', 'Dar passos de impulso: o teste é parado.', 'Testar cansado ou sem aquecer.']
+    }
   };
 
   /* ---------- montagem ---------- */
   function svgQuadro(f) {
     return '<svg viewBox="0 -12 100 142" role="img" aria-label="' + f.t + '" focusable="false">' +
       '<rect x="0" y="-12" width="100" height="134" fill="#fff3d6"/>' +
-      chao() + f.antes + boneco(f.pose, f.dx, f.dy) + f.extra +
+      chao() + f.antes + boneco(f.pose, f.dx, f.dy, f.foco) + f.extra +
       '</svg>';
+  }
+
+  function lis(arr, ord) {
+    var t = ord ? 'ol' : 'ul';
+    return '<' + t + ' class="ilus__lista">' + arr.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</' + t + '>';
   }
 
   function montar(id) {
@@ -216,11 +360,21 @@
     if (!seq) return null;
     var el = document.createElement('div');
     el.className = 'ilus';
-    var html = '';
+    var html = '<div class="ilus__quadros">';
     seq.forEach(function (f, i) {
       html += '<figure class="ilus__q">' + svgQuadro(f) +
-        '<figcaption><span class="ilus__n">' + (i + 1) + '</span> ' + f.t + '</figcaption></figure>';
+        '<figcaption><span class="ilus__n">' + (i + 1) + '</span> <strong>' + f.t + '</strong>' +
+        (f.d ? '<span class="ilus__d">' + f.d + '</span>' : '') + '</figcaption></figure>';
     });
+    html += '</div>';
+    var det = DET[id];
+    if (det) {
+      html += '<div class="ilus__texto">';
+      if (det.foco) html += '<p class="ilus__foco"><span class="ilus__anel" aria-hidden="true"></span><strong>Trabalha:</strong> ' + det.foco + '</p>';
+      html += '<h4 class="ilus__h">Passo a passo</h4>' + lis(det.passos, true);
+      html += '<h4 class="ilus__h ilus__h--erro">Erros comuns</h4>' + lis(det.erros, false);
+      html += '</div>';
+    }
     el.innerHTML = html; // conteúdo estático, gerado aqui (nada vem do usuário)
     return el;
   }

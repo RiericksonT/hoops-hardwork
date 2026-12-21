@@ -1,5 +1,5 @@
 /* Service worker do HhW: shell offline. Incremente VERSAO ao mudar arquivos. */
-const VERSAO = 'hhw-v7';
+const VERSAO = 'hhw-v8';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'css/app.css', 'css/tela-hoje.css', 'css/tela-progresso.css',
